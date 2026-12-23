@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Tính Gốc - Lãi (Tạm tính) - VinFast</title>
+    <style>
+        :root {
+            --primary: #153e7e;
+            --primary-hover: #0f2d5e;
+            --accent: #d4af37;
+            --bg: #f4f7fa;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(21, 62, 126, 0.15);
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .header-title p {
+            margin: 5px 0 0 0;
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        .sales-info {
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 992px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #4a5568;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(21, 62, 126, 0.15);
+        }
+
+        .unit {
+            position: absolute;
+            right: 14px;
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .btn-group {
+            margin-top: 25px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-print {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-print:hover {
+            background: #cbd5e1;
+        }
+
+        /* Thống kê tổng quan dạng lưới 3 cột x 2 dòng */
+        .summary-box {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--primary);
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+
+        .summary-item {
+            font-size: 13px;
+            background: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .summary-item span {
+            display: block;
+            color: #64748b;
+            font-weight: 500;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+
+        .summary-item strong {
+            font-size: 15px;
+            color: #1e293b;
+        }
+
+        .summary-item.highlight strong {
+            color: #b91c1c;
+        }
+
+        .summary-item.accent strong {
+            color: #153e7e;
+        }
+
+        /* Bảng chi tiết */
+        .table-container {
+            max-height: 520px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tr:hover {
+            background: #f1f5f9;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .form-panel, .btn-group {
+                display: none !important;
+            }
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+            .table-container {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            .card {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+            header {
+                background: white !important;
+                color: black !important;
+                border-bottom: 2px solid #000;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 10px 0;
+            }
+            .header-title h1 { color: #000; }
+            th {
+                background: #f1f5f9 !important;
+                color: #000 !important;
+                border-bottom: 2px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Tiêu đề cập nhật theo yêu cầu -->
+    <header>
+        <div class="header-title">
+            <h1>BẢNG TÍNH GỐC - LÃI (Tạm tính)</h1>
+            <p>Thời hạn vay từ 4 đến 8 năm (48 - 96 tháng)</p>
+        </div>
+        <div class="sales-info">
+            <strong>Tư vấn: Ngọc Dung</strong><br>
+            <span>VinFast Nam Từ Liêm • 0989.435.307</span>
+        </div>
+    </header>
+
+    <div class="grid-layout">
+        <!-- Form Nhập liệu -->
+        <div class="card form-panel">
+            <h3 class="card-title">💵 Thông tin khoản vay</h3>
+            
+            <div class="form-group">
+                <label>Giá trị xe (Giá bán)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="carPrice" value="285000000" oninput="calculateLoan()">
+                    <span class="unit">VNĐ</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Tỷ lệ vay vốn</label>
+                <select id="loanPercent" onchange="updatePercent()">
+                    <option value="85">85% (Tối đa)</option>
+                    <option value="80">80%</option>
+                    <option value="75">75%</option>
+                    <option value="70">70%</option>
+                    <option value="60">60%</option>
+                    <option value="50" selected>50%</option>
+                    <option value="30">30%</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Số tiền vay</label>
+                <div class="input-wrapper">
+                    <input type="number" id="loanAmount" value="142500000" oninput="calculateLoan()">
+                    <span class="unit">VNĐ</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Thời hạn vay (Theo quy định: 4 - 8 năm)</label>
+                <select id="loanTerm" onchange="calculateLoan()">
+                    <option value="48" selected>4 năm (48 tháng)</option>
+                    <option value="60">5 năm (60 tháng)</option>
+                    <option value="72">6 năm (72 tháng)</option>
+                    <option value="84">7 năm (84 tháng)</option>
+                    <option value="96">8 năm (96 tháng - Tối đa)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Lãi suất cố định năm đầu</label>
+                <div class="input-wrapper">
+                    <input type="number" id="interestRate" value="9.71" step="0.01" oninput="calculateLoan()">
+                    <span class="unit">%/năm</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Phương thức trả nợ</label>
+                <select id="loanMethod" onchange="calculateLoan()">
+                    <option value="degressive" selected>Dư nợ giảm dần (Gốc đều, lãi giảm dần)</option>
+                    <option value="annuity">Trả góp đều (Gốc + Lãi cố định hàng tháng)</option>
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" onclick="calculateLoan()">Tính lại</button>
+                <button class="btn-print" onclick="window.print()">In / Lưu PDF</button>
+            </div>
+        </div>
+
+        <!-- Kết quả & Bảng chi tiết -->
+        <div class="card">
+            <h3 class="card-title">📊 Kết quả tạm tính & Lịch trả nợ</h3>
+
+            <!-- Thống kê tổng quan dạng lưới 3 cột x 2 dòng theo ảnh đính kèm -->
+            <div class="summary-box">
+                <div class="summary-title">TỔNG QUAN KHOẢN VAY (<span id="lblTermSummary">48</span> THÁNG)</div>
+                <div class="summary-grid">
+                    <!-- Dòng 1 -->
+                    <div class="summary-item">
+                        <span>Giá trị xe</span>
+                        <strong id="lblCarPrice">285.000.000 đ</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Số tiền trả trước</span>
+                        <strong id="lblDownPayment">142.500.000 đ</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Số tiền vay</span>
+                        <strong id="lblLoanAmount">142.500.000 đ</strong>
+                    </div>
+                    <!-- Dòng 2 -->
+                    <div class="summary-item accent">
+                        <span>Lãi suất</span>
+                        <strong id="lblInterestRate">9.71 %/năm</strong>
+                    </div>
+                    <div class="summary-item highlight">
+                        <span>Gốc lãi kỳ đầu (Tối đa)</span>
+                        <strong id="lblMaxMonth">4.121.813 đ</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Tổng số lãi</span>
+                        <strong id="lblTotalInterest">28.250.031 đ</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kỳ trả</th>
+                            <th class="text-right">Dư nợ đầu kỳ</th>
+                            <th class="text-right">Tiền gốc</th>
+                            <th class="text-right">Tiền lãi</th>
+                            <th class="text-right">Tổng trả kỳ</th>
+                            <th class="text-right">Dư nợ còn lại</th>
+                        </tr>
+                    </thead>
+                    <tbody id="repaymentTableBody">
+                        <!-- Dữ liệu JS tự động điền vào đây -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function fmt(val) {
+        return new Intl.NumberFormat('vi-VN').format(Math.round(val)) + ' đ';
+    }
+
+    function updatePercent() {
+        const carPrice = parseFloat(document.getElementById('carPrice').value) || 0;
+        const percent = parseFloat(document.getElementById('loanPercent').value) / 100;
+        document.getElementById('loanAmount').value = Math.round(carPrice * percent);
+        calculateLoan();
+    }
+
+    function calculateLoan() {
+        const carPrice = parseFloat(document.getElementById('carPrice').value) || 0;
+        const loanAmount = parseFloat(document.getElementById('loanAmount').value) || 0;
+        const term = parseInt(document.getElementById('loanTerm').value) || 48;
+        const annualRateVal = parseFloat(document.getElementById('interestRate').value) || 9.71;
+        const annualRate = annualRateVal / 100;
+        const monthlyRate = annualRate / 12;
+        const method = document.getElementById('loanMethod').value;
+
+        document.getElementById('lblTermSummary').innerText = term;
+        document.getElementById('lblCarPrice').innerText = fmt(carPrice);
+        document.getElementById('lblInterestRate').innerText = annualRateVal + ' %/năm';
+
+        const downPayment = carPrice - loanAmount;
+        document.getElementById('lblDownPayment').innerText = fmt(downPayment);
+        document.getElementById('lblLoanAmount').innerText = fmt(loanAmount);
+
+        const tbody = document.getElementById('repaymentTableBody');
+        tbody.innerHTML = '';
+
+        let remainingBalance = loanAmount;
+        let totalInterest = 0;
+        let maxMonthPayment = 0;
+
+        if (method === 'degressive') {
+            const principalPerMonth = loanAmount / term;
+            for (let month = 1; month <= term; month++) {
+                const interestPerMonth = remainingBalance * monthlyRate;
+                const totalMonth = principalPerMonth + interestPerMonth;
+                totalInterest += interestPerMonth;
+                if (month === 1) maxMonthPayment = totalMonth;
+
+                const row = `
+                    <tr>
+                        <td>Tháng ${month}</td>
+                        <td class="text-right">${fmt(remainingBalance)}</td>
+                        <td class="text-right">${fmt(principalPerMonth)}</td>
+                        <td class="text-right">${fmt(interestPerMonth)}</td>
+                        <td class="text-right"><strong>${fmt(totalMonth)}</strong></td>
+                        <td class="text-right">${fmt(Math.max(0, remainingBalance - principalPerMonth))}</td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', row);
+                remainingBalance -= principalPerMonth;
+            }
+        } else {
+            // Annuity (Gốc + lãi đều nhau)
+            const monthlyPayment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, term)) / (Math.pow(1 + monthlyRate, term) - 1);
+            maxMonthPayment = monthlyPayment;
+
+            for (let month = 1; month <= term; month++) {
+                const interestPerMonth = remainingBalance * monthlyRate;
+                const principalPerMonth = monthlyPayment - interestPerMonth;
+                totalInterest += interestPerMonth;
+
+                const row = `
+                    <tr>
+                        <td>Tháng ${month}</td>
+                        <td class="text-right">${fmt(remainingBalance)}</td>
+                        <td class="text-right">${fmt(principalPerMonth)}</td>
+                        <td class="text-right">${fmt(interestPerMonth)}</td>
+                        <td class="text-right"><strong>${fmt(monthlyPayment)}</strong></td>
+                        <td class="text-right">${fmt(Math.max(0, remainingBalance - principalPerMonth))}</td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', row);
+                remainingBalance -= principalPerMonth;
+            }
+        }
+
+        document.getElementById('lblMaxMonth').innerText = fmt(maxMonthPayment);
+        document.getElementById('lblTotalInterest').innerText = fmt(totalInterest);
+    }
+
+    // Chạy khởi tạo lần đầu
+    window.onload = calculateLoan;
+</script>
+
+</body>
+</html>
